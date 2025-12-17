@@ -1,11 +1,16 @@
 import ollama from 'ollama';
+import readline from 'readline';
 
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout,
+});
 const MODEL = 'llama3.2';
 
 const systemPrompt = '';
 let conversationSummary = '';
 
-async function sendUserMessage(userMessage = 'hello how are you ') {
+export async function sendUserMessage(userMessage) {
   const agentResponse = await ollama.chat({
     model: MODEL,
     messages: [
@@ -18,10 +23,17 @@ async function sendUserMessage(userMessage = 'hello how are you ') {
   return agentResponse.message.content;
 }
 
-sendUserMessage('What is the capital of France?')
-  .then((response) => {
-    console.log('Agent Response:', response);
-  })
-  .catch((error) => {
-    console.error('Error:', error);
+async function main() {
+  rl.question('Enter your message: ', async (input) => {
+    try {
+      const response = await sendUserMessage(input);
+      console.log('Agent Response:', response);
+    } catch (error) {
+      console.error('Error:', error);
+    } finally {
+      rl.close();
+    }
   });
+}
+
+main();
