@@ -2,15 +2,18 @@ import ollama from 'ollama';
 import { systemInitialPrompt, summaryUpdatePrompt } from './config/prompts.js';
 import { MODEL } from './helpers/consts.js';
 import { convertSearchRecipesResponseTotoLlmPayload } from './helpers/functions.js';
-import { tools } from './helpers/tools.js';
+import { tools } from './config/tools.js';
 import { searchRecipes } from '../api.js';
 
 let conversationSummary = '';
 
 export async function sendUserMessage(userMessage) {
+  const systemPromptWithContext = `${systemInitialPrompt}
+  Conversation Summary:
+  ${conversationSummary}`;
+
   const messages = [
-    { role: 'system', content: systemInitialPrompt },
-    // { role: 'user', content: conversationSummary }, //NOTE  I dont think it should be user role check later
+    { role: 'system', content: systemPromptWithContext },
     { role: 'user', content: userMessage },
   ];
   let messageToReturn = '';
@@ -23,12 +26,12 @@ export async function sendUserMessage(userMessage) {
 
   const invokeTool = agentResponseAfterUserMessage?.message?.tool_calls;
 
-  messages.push({
-    role: 'assistant',
-    content: agentResponseAfterUserMessage.message.content,
-  });
-
   if (invokeTool) {
+    messages.push({
+      role: 'assistant',
+      content: agentResponseAfterUserMessage.message.content || '',
+      tool_calls: agentResponseAfterUserMessage.message.tool_calls,
+    });
     const agentResponseAfterToolCall = await executeTool(
       agentResponseAfterUserMessage.message,
       messages
@@ -38,10 +41,10 @@ export async function sendUserMessage(userMessage) {
     messageToReturn = agentResponseAfterUserMessage.message.content;
   }
 
-  messages.push({
-    role: 'assistant',
-    content: messageToReturn,
-  });
+  conversationSummary = await updateConversationSummary(
+    userMessage,
+    messageToReturn
+  );
 
   return messageToReturn;
 }
@@ -76,4 +79,23 @@ async function executeTool(responseMessage, messages) {
   });
 
   return responseAfterToolCall;
+}
+
+async function updateConversationSummary(userMessage, assistantResponse) {
+  const summaryMessageContent = `Current Summary: "${conversationSummary}"
+  New Exchange:
+  User: ${userMessage}
+  Assistant: ${assistantResponse}`;
+
+  const summaryUpdateMessages = [
+    { role: 'system', content: summaryUpdatePrompt },
+    { role: 'user', content: summaryMessageContent },
+  ];
+
+  const summaryUpdateResponse = await ollama.chat({
+    model: MODEL,
+    messages: summaryUpdateMessages,
+  });
+
+  return summaryUpdateResponse.message.content;
 }
