@@ -5,10 +5,10 @@ const GET_RECIPE_URL = 'https://api.spoonacular.com/recipes';
 const SPOONACULAR_API_KEY = process.env.SPOONACULAR_API_KEY;
 
 export async function searchRecipes(args) {
+  console.log('searchRecipes called');
   const params = {
     apiKey: SPOONACULAR_API_KEY,
     addRecipeInformation: 'true',
-    fillIngredients: 'true',
     number: String(args.number ?? 5),
   };
 
@@ -39,7 +39,6 @@ export async function getRecipeDetails(recipeId) {
       `${GET_RECIPE_URL}/${recipeId}/information`,
       { params: params }
     );
-    console.log('Fetching details for recipe ID:', recipeId);
     return response.data;
   } catch (error) {
     console.error('Error fetching recipe details:', error);

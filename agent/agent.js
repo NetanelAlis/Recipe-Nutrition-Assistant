@@ -17,24 +17,8 @@ let conversationSummary = '';
 const recentRecipesSearches = [];
 
 export async function sendUserMessage(userMessage) {
-  const systemPromptWithContext = `${systemInitialPrompt}
-  Conversation Summary:
-  ${conversationSummary}
-
-  Recent Recipe Searches:
-${recentRecipesSearches
-  .map(
-    (search) =>
-      `Query: "${search.query}"\nRecipes: ${search.results
-        .map((r) => `${r.id}: ${r.title}`)
-        .join(', ')}
-        Timestamp: ${search.timestamp}`
-  )
-  .join('\n\n')}
-  `;
-
   const messages = [
-    { role: 'system', content: systemPromptWithContext },
+    { role: 'system', content: buildInitialSystemPrompt() },
     { role: 'user', content: userMessage },
   ];
   let messageToReturn = '';
@@ -85,11 +69,6 @@ async function executeTool(responseMessage, messages) {
     functionResponse = await searchRecipes(functionArguments);
     functionResponse =
       convertSearchRecipesResponseTotoLlmPayload(functionResponse);
-    messages.push({
-      role: 'system',
-      content: `check the instructions bellow and show the user the recipes base on them: 
-      ${recipeSearchResultsFormatting}`,
-    });
     recentRecipesSearches.push({
       query: functionArguments.query,
       results: functionResponse.results,
@@ -102,11 +81,6 @@ async function executeTool(responseMessage, messages) {
     functionResponse = await getRecipeDetails(functionArguments.recipeId);
     functionResponse =
       convertRecipeDetailsResponseToLlmPayload(functionResponse);
-    messages.push({
-      role: 'system',
-      content: `check the instructions bellow and show the user how to make the recipe based on them:  
-      ${recipeDetailsFormatting}`,
-    });
   } else {
     throw new Error(`Tool ${functionName} not implemented.`);
   }
@@ -115,6 +89,18 @@ async function executeTool(responseMessage, messages) {
     role: 'tool',
     content: JSON.stringify(functionResponse),
   });
+
+  if (functionName === 'searchRecipes') {
+    updateSystemPromptAfterToolCall(
+      messages,
+      `You received recipe search results. Now format and present them to the user exactly according to these instructions:\n\n${recipeSearchResultsFormatting}`
+    );
+  } else if (functionName === 'getRecipeDetails') {
+    updateSystemPromptAfterToolCall(
+      messages,
+      `You received detailed recipe information. Now format and present it to the user exactly according to these instructions:\n\n${recipeDetailsFormatting}`
+    );
+  }
 
   const responseAfterToolCall = await ollama.chat({
     model: MODEL,
@@ -141,4 +127,36 @@ async function updateConversationSummary(userMessage, assistantResponse) {
   });
 
   return summaryUpdateResponse.message.content;
+}
+
+function buildInitialSystemPrompt() {
+  const systemPromptWithContext = `${systemInitialPrompt}
+  Conversation Summary:
+  ${conversationSummary}
+
+  Recent Recipe Searches:
+${recentRecipesSearches
+  .map(
+    (search) =>
+      `Query: "${search.query}"\nRecipes: ${search.results
+        .map((r) => `${r.id}: ${r.title}`)
+        .join(', ')}
+        Timestamp: ${search.timestamp}`
+  )
+  .join('\n\n')}
+  `;
+
+  return systemPromptWithContext;
+}
+
+function updateSystemPromptAfterToolCall(
+  messages,
+  additionalContextToSystemPrompt
+) {
+  const currentSystemPrompt = messages[0].content;
+  const updatedSystemPrompt = `${currentSystemPrompt}
+  ${additionalContextToSystemPrompt}
+  `;
+
+  messages[0].content = updatedSystemPrompt;
 }

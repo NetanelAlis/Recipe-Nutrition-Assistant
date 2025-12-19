@@ -1,4 +1,8 @@
 export function convertSearchRecipesResponseTotoLlmPayload(apiResponse) {
+  console.log(
+    'Converting search recipes response to LLM payload:',
+    apiResponse
+  );
   //sometimes the api returns duplicate results.
   const seen = new Set();
   const uniqueResults = (apiResponse.results ?? []).filter((r) => {
@@ -17,20 +21,12 @@ export function convertSearchRecipesResponseTotoLlmPayload(apiResponse) {
       title: r.title,
       readyInMinutes: r.readyInMinutes,
       servings: r.servings,
-      cuisines: r.cuisines,
-      dishTypes: r.dishTypes,
-      diets: r.diets,
-      scores: { health: r.healthScore, spoonacular: r.spoonacularScore },
+      vegetarian: r.vegetarian,
+      vegan: r.vegan,
+      glutenFree: r.glutenFree,
       summary: r.summary || '',
-      instructions: r.instructions || '',
-      ingredientsPreview: Array.isArray(r.extendedIngredients)
-        ? r.extendedIngredients.slice(0, 8).map((ing) => ({
-            aisle: ing.aisle,
-            name: ing.name,
-            amount: ing.amount,
-            unit: ing.unit,
-          }))
-        : [],
+      diets: r.diets || [],
+      dishTypes: r.dishTypes || [],
     })),
   };
 }
