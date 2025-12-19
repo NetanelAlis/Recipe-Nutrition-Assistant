@@ -63,4 +63,23 @@ export const tools = [
       },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'getRecipeDetails',
+      description:
+        'Get detailed information about a specific recipe by its ID. Use this when the user wants more details about a recipe that was shown in previous search results (e.g., "Show me the first recipe", "I want the tomato sauce pasta recipe", "Get recipe number 3").',
+      parameters: {
+        type: 'object',
+        properties: {
+          recipeId: {
+            type: 'integer',
+            description:
+              'The unique ID of the recipe from the search results. This should match one of the recipe IDs shown in ome of the previous searches.',
+          },
+        },
+        required: ['recipeId'],
+      },
+    },
+  },
 ];

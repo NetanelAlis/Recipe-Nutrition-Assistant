@@ -1,16 +1,37 @@
 import ollama from 'ollama';
-import { systemInitialPrompt, summaryUpdatePrompt } from './config/prompts.js';
+import {
+  systemInitialPrompt,
+  summaryUpdatePrompt,
+  recipeDetailsFormatting,
+  recipeSearchResultsFormatting,
+} from './config/prompts.js';
 import { MODEL } from './helpers/consts.js';
-import { convertSearchRecipesResponseTotoLlmPayload } from './helpers/functions.js';
+import {
+  convertSearchRecipesResponseTotoLlmPayload,
+  convertRecipeDetailsResponseToLlmPayload,
+} from './helpers/functions.js';
 import { tools } from './config/tools.js';
-import { searchRecipes } from '../api.js';
+import { searchRecipes, getRecipeDetails } from '../api.js';
 
 let conversationSummary = '';
+const recentRecipesSearches = [];
 
 export async function sendUserMessage(userMessage) {
   const systemPromptWithContext = `${systemInitialPrompt}
   Conversation Summary:
-  ${conversationSummary}`;
+  ${conversationSummary}
+
+  Recent Recipe Searches:
+${recentRecipesSearches
+  .map(
+    (search) =>
+      `Query: "${search.query}"\nRecipes: ${search.results
+        .map((r) => `${r.id}: ${r.title}`)
+        .join(', ')}
+        Timestamp: ${search.timestamp}`
+  )
+  .join('\n\n')}
+  `;
 
   const messages = [
     { role: 'system', content: systemPromptWithContext },
@@ -62,15 +83,37 @@ async function executeTool(responseMessage, messages) {
 
   if (functionName === 'searchRecipes') {
     functionResponse = await searchRecipes(functionArguments);
+    functionResponse =
+      convertSearchRecipesResponseTotoLlmPayload(functionResponse);
+    messages.push({
+      role: 'system',
+      content: `check the instructions bellow and show the user the recipes base on them: 
+      ${recipeSearchResultsFormatting}`,
+    });
+    recentRecipesSearches.push({
+      query: functionArguments.query,
+      results: functionResponse.results,
+      timestamp: new Date().toISOString(),
+    });
+    if (recentRecipesSearches.length > 5) {
+      recentRecipesSearches.shift();
+    }
+  } else if (functionName === 'getRecipeDetails') {
+    functionResponse = await getRecipeDetails(functionArguments.recipeId);
+    functionResponse =
+      convertRecipeDetailsResponseToLlmPayload(functionResponse);
+    messages.push({
+      role: 'system',
+      content: `check the instructions bellow and show the user how to make the recipe based on them:  
+      ${recipeDetailsFormatting}`,
+    });
   } else {
     throw new Error(`Tool ${functionName} not implemented.`);
   }
 
   messages.push({
     role: 'tool',
-    content: JSON.stringify(
-      convertSearchRecipesResponseTotoLlmPayload(functionResponse)
-    ),
+    content: JSON.stringify(functionResponse),
   });
 
   const responseAfterToolCall = await ollama.chat({
