@@ -1,4 +1,5 @@
 import axios from 'axios';
+
 const SEARCH_RECIPES_URL = 'https://api.spoonacular.com/recipes/complexSearch';
 const SPOONACULAR_API_KEY = process.env.SPOONACULAR_API_KEY;
 
@@ -26,3 +27,5 @@ export async function searchRecipes(args) {
     throw new Error('Failed to fetch recipes from Spoonacular API.');
   }
 }
+
+//NOTE to do for tomorrow the agent should show thw whole recipe not only the summary

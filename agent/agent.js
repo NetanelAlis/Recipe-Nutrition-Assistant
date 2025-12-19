@@ -1,13 +1,11 @@
 import ollama from 'ollama';
-import {
-  tools,
-  systemInitialPrompt,
-  MODEL,
-  convertSearchRecipesResponseTotoLlmPayload,
-} from './helpers.js';
+import { systemInitialPrompt, summaryUpdatePrompt } from './config/prompts.js';
+import { MODEL } from './helpers/consts.js';
+import { convertSearchRecipesResponseTotoLlmPayload } from './helpers/functions.js';
+import { tools } from './helpers/tools.js';
 import { searchRecipes } from '../api.js';
 
-// let conversationSummary = '';
+let conversationSummary = '';
 
 export async function sendUserMessage(userMessage) {
   const messages = [
@@ -20,19 +18,17 @@ export async function sendUserMessage(userMessage) {
     model: MODEL,
     messages: messages,
     tools: tools,
-    thinking: true,
+    thinking: false,
   });
 
   const invokeTool = agentResponseAfterUserMessage?.message?.tool_calls;
 
   messages.push({
     role: 'assistant',
-    content: agentResponseAfterUserMessage.message,
+    content: agentResponseAfterUserMessage.message.content,
   });
 
   if (invokeTool) {
-
-    console.log('Tool invocation detected. Executing tool...');
     const agentResponseAfterToolCall = await executeTool(
       agentResponseAfterUserMessage.message,
       messages
@@ -69,7 +65,9 @@ async function executeTool(responseMessage, messages) {
 
   messages.push({
     role: 'tool',
-    content: convertSearchRecipesResponseTotoLlmPayload(functionResponse),
+    content: JSON.stringify(
+      convertSearchRecipesResponseTotoLlmPayload(functionResponse)
+    ),
   });
 
   const responseAfterToolCall = await ollama.chat({

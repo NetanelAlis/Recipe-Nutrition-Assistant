@@ -1,3 +1,5 @@
+import 'dotenv/config';
+
 import { sendUserMessage } from './agent/agent.js';
 import readline from 'readline';
 
