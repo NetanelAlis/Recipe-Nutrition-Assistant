@@ -21,7 +21,7 @@ export async function sendUserMessage(userMessage) {
     { role: 'system', content: buildInitialSystemPrompt() },
     { role: 'user', content: userMessage },
   ];
-  let messageToReturn = '';
+  let assistantResponseMessageContent = '';
   const agentResponseAfterUserMessage = await ollama.chat({
     model: MODEL,
     messages: messages,
@@ -41,17 +41,19 @@ export async function sendUserMessage(userMessage) {
       agentResponseAfterUserMessage.message,
       messages
     );
-    messageToReturn = agentResponseAfterToolCall.message.content;
+    assistantResponseMessageContent =
+      agentResponseAfterToolCall.message.content;
   } else {
-    messageToReturn = agentResponseAfterUserMessage.message.content;
+    assistantResponseMessageContent =
+      agentResponseAfterUserMessage.message.content;
   }
 
   conversationSummary = await updateConversationSummary(
     userMessage,
-    messageToReturn
+    assistantResponseMessageContent
   );
 
-  return messageToReturn;
+  return assistantResponseMessageContent;
 }
 
 async function executeTool(responseMessage, messages) {
@@ -74,7 +76,7 @@ async function executeTool(responseMessage, messages) {
       results: functionResponse.results,
       timestamp: new Date().toISOString(),
     });
-    if (recentRecipesSearches.length > 5) {
+    if (recentRecipesSearches.length > 20) {
       recentRecipesSearches.shift();
     }
   } else if (functionName === 'getRecipeDetails') {

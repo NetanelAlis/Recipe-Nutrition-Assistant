@@ -2,6 +2,8 @@ import axios from 'axios';
 
 const SEARCH_RECIPES_URL = 'https://api.spoonacular.com/recipes/complexSearch';
 const GET_RECIPE_URL = 'https://api.spoonacular.com/recipes';
+const GET_NUTRITIONAL_INFO_URL = 'https://api.calorieninjas.com/v1/nutrition';
+
 const SPOONACULAR_API_KEY = process.env.SPOONACULAR_API_KEY;
 
 export async function searchRecipes(args) {
@@ -43,5 +45,23 @@ export async function getRecipeDetails(recipeId) {
   } catch (error) {
     console.error('Error fetching recipe details:', error);
     throw new Error(`Failed to fetch recipe details for ID ${recipeId}.`);
+  }
+}
+
+export async function getNutritionalInfo(searchQuery) {
+  try {
+    const res = await axios.get(GET_NUTRITIONAL_INFO_URL, {
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': SPOONACULAR_API_KEY,
+      },
+      params: { query: searchQuery },
+    });
+    return res.data;
+  } catch (error) {
+    console.error('Error fetching nutritional information:', error);
+    throw new Error(
+      `Failed to fetch nutritional information for query ${searchQuery}.`
+    );
   }
 }

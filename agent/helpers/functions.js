@@ -35,19 +35,16 @@ export function convertRecipeDetailsResponseToLlmPayload(apiResponse) {
   return {
     id: apiResponse.id,
     title: apiResponse.title,
-    image: apiResponse.image,
     servings: apiResponse.servings,
     readyInMinutes: apiResponse.readyInMinutes,
-    preparationMinutes: apiResponse.preparationMinutes || null,
-    cookingMinutes: apiResponse.cookingMinutes || null,
-
     ingredients:
       apiResponse.extendedIngredients?.map((ing) => ({
         id: ing.id,
         name: ing.name,
+        originalName: ing.originalName,
         amount: ing.amount,
         unit: ing.unit,
-        original: ing.original,
+        metaData: ing.meta,
         aisle: ing.aisle,
       })) || [],
 

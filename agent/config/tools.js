@@ -82,4 +82,23 @@ export const tools = [
       },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'getNutritionalInfo',
+      description:
+        'Get nutritional information about a specific food item. Use this when the user asks for nutritional details about an ingredient or food (e.g., "What are the calories in an apple?", "How much protein is in chicken breast?", "Nutritional info for broccoli").',
+      parameters: {
+        type: 'object',
+        properties: {
+          query: {
+            type: 'string',
+            description:
+              'a string containing food or drink items. If you wish to calculate a specific quantity, you may prefix a quantity before an item. For example, 3 tomatoes or 1lb beef brisket. If no quantity is specified, the default quantity is 100 grams. Queries cannot exceed 1500 characters.',
+          },
+        },
+        required: ['query'],
+      },
+    },
+  },
 ];
