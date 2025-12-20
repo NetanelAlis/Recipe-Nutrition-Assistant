@@ -1,8 +1,4 @@
 export function convertSearchRecipesResponseTotoLlmPayload(apiResponse) {
-  console.log(
-    'Converting search recipes response to LLM payload:',
-    apiResponse
-  );
   //sometimes the api returns duplicate results.
   const seen = new Set();
   const uniqueResults = (apiResponse.results ?? []).filter((r) => {

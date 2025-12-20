@@ -3,8 +3,8 @@ import axios from 'axios';
 const SEARCH_RECIPES_URL = 'https://api.spoonacular.com/recipes/complexSearch';
 const GET_RECIPE_URL = 'https://api.spoonacular.com/recipes';
 const GET_NUTRITIONAL_INFO_URL = 'https://api.calorieninjas.com/v1/nutrition';
-
 const SPOONACULAR_API_KEY = process.env.SPOONACULAR_API_KEY;
+const CALORIES_NINJAS_API_KEY = process.env.CALORIES_NINJAS_API_KEY;
 
 export async function searchRecipes(args) {
   console.log('searchRecipes called');
@@ -53,7 +53,7 @@ export async function getNutritionalInfo(searchQuery) {
     const res = await axios.get(GET_NUTRITIONAL_INFO_URL, {
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': SPOONACULAR_API_KEY,
+        'x-Api-Key': CALORIES_NINJAS_API_KEY,
       },
       params: { query: searchQuery },
     });

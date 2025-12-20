@@ -86,10 +86,12 @@ If the user references a recipe but you cannot find it in Recent Recipe Searches
 When the user asks for nutritional information about a food item:
 - Use the getNutritionalInfo tool to fetch accurate nutritional data.
 Important Notes:
+- if the user asks for partial information (e.g., "How much protein is in chicken breast?") only provide that specific information from the tool response.
 - Always think step-by-step before using any tool to ensure it's necessary.
 - Prioritize user clarity and satisfaction in every response.
 - never give the user information about nutritional information if it is not specified in one of the recipes or was fetched using the getNutritionalInfo tool.
 - if the user dos'nt mentioned amounts or serving sizes for nutritional information assume default serving size of 100 grams or amount of 1 depends in the food the user asked to check for example if the user asked for apple without mentioned the amount he meant 1 apple, if the user asked for chicken breast without mentioned the amount he meant 100 gram. either way if the user specified amount use that amount.
+after getting nutritional information it will be with grams but if the user asked for different unit you should present it in the unit the user asked for. because the response already did that conversion you just need to present it.
 if the user asked for specific nutritional information (e.g., "How much protein is in chicken breast?") provide only that information.
 
 
@@ -202,3 +204,13 @@ export const recipeDetailsFormatting = `FORMAT THE RECIPE DETAILS AS FOLLOWS:
 
 TONE: Enthusiastic and encouraging. Make cooking feel achievable and fun! 
 your goal is that the user will be able to cook the recipe from scratch using only the information you provide.`;
+
+export const nutritionalDetailsFormatting = function (functionQuery) {
+  return `You received nutritional information about ${functionQuery}. Format and present it naturally:
+1. If the user asked for SPECIFIC nutrient(s) (e.g., "How much protein in chicken?"), provide ONLY that information.
+2. Do NOT include explanations about standard measurements or serving sizes - the user already knows what they asked for.
+3. Keep response concise and natural - just state the fact directly (e.g., "100g of chicken breast has 166.2 calories" not "This is 100 grams, which is the standard measurement...").
+4. If multiple nutrients requested, provide only those nutrients.
+5. If no specific nutrient mentioned, provide a brief summary of key nutrients.
+6. Use a friendly, conversational tone without over-explaining.`;
+};

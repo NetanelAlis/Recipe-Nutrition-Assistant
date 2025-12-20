@@ -4,6 +4,7 @@ import {
   summaryUpdatePrompt,
   recipeDetailsFormatting,
   recipeSearchResultsFormatting,
+  nutritionalDetailsFormatting,
 } from './config/prompts.js';
 import { MODEL } from './helpers/consts.js';
 import {
@@ -11,7 +12,7 @@ import {
   convertRecipeDetailsResponseToLlmPayload,
 } from './helpers/functions.js';
 import { tools } from './config/tools.js';
-import { searchRecipes, getRecipeDetails } from '../api.js';
+import { searchRecipes, getRecipeDetails, getNutritionalInfo } from '../api.js';
 
 let conversationSummary = '';
 const recentRecipesSearches = [];
@@ -83,6 +84,10 @@ async function executeTool(responseMessage, messages) {
     functionResponse = await getRecipeDetails(functionArguments.recipeId);
     functionResponse =
       convertRecipeDetailsResponseToLlmPayload(functionResponse);
+  } else if (functionName === 'getNutritionalInfo') {
+    console.log('Calling getNutritionalInfo with args:', functionArguments);
+    functionResponse = await getNutritionalInfo(functionArguments.query);
+    console.log('getNutritionalInfo response:', functionResponse);
   } else {
     throw new Error(`Tool ${functionName} not implemented.`);
   }
@@ -101,6 +106,13 @@ async function executeTool(responseMessage, messages) {
     updateSystemPromptAfterToolCall(
       messages,
       `You received detailed recipe information. Now format and present it to the user exactly according to these instructions:\n\n${recipeDetailsFormatting}`
+    );
+  } else if (functionName === 'getNutritionalInfo') {
+    updateSystemPromptAfterToolCall(
+      messages,
+      `You received nutritional information. Now format and present it to the user exactly according to these instructions:\n\n${nutritionalDetailsFormatting(
+        functionArguments.query
+      )}`
     );
   }
 

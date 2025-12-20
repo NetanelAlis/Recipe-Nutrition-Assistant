@@ -94,7 +94,7 @@ export const tools = [
           query: {
             type: 'string',
             description:
-              'a string containing food or drink items. If you wish to calculate a specific quantity, you may prefix a quantity before an item. For example, 3 tomatoes or 1lb beef brisket. If no quantity is specified, the default quantity is 100 grams. Queries cannot exceed 1500 characters.',
+              'a string containing food or drink items. If the user asks to calculate a specific quantity, you may prefix a quantity before an item. For example, 3 tomatoes or 1lb beef brisket. If no quantity is specified, the default quantity is 100 grams and you do not need to specify the quantity. Queries cannot exceed 1500 characters.',
           },
         },
         required: ['query'],
