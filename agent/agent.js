@@ -12,7 +12,11 @@ import {
   convertRecipeDetailsResponseToLlmPayload,
 } from './helpers/functions.js';
 import { tools } from './config/tools.js';
-import { searchRecipes, getRecipeDetails, getNutritionalInfo } from '../api.js';
+import {
+  searchRecipes,
+  getRecipeDetails,
+  getNutritionalInfo,
+} from '../ui/api.js';
 
 let conversationSummary = '';
 const recentRecipesSearches = [];
@@ -27,7 +31,7 @@ export async function sendUserMessage(userMessage) {
     model: MODEL,
     messages: messages,
     tools: tools,
-    thinking: false,
+    thinking: true,
   });
 
   const invokeTool = agentResponseAfterUserMessage?.message?.tool_calls;

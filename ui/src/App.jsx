@@ -1,6 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Send } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 import './App.css';
+import { sendUserMessage } from '../../agent/agent';
 
 export default function App() {
   const [messages, setMessages] = useState([]);
@@ -16,19 +18,11 @@ export default function App() {
     scrollToBottom();
   }, [messages]);
 
-  const agentResponses = [
-    "That's an interesting question! Let me help you with that.",
-    "I understand what you're asking. Here's what I think...",
-    "Great point! I'd be happy to assist you with this.",
-    'Let me provide you with some information about that.',
-    "I can definitely help you with that. Here's my response...",
-  ];
-
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!input.trim()) return;
 
     const userMessage = {
-      id: Date.now(),
+      id: input + Date.now(),
       role: 'user',
       content: input,
     };
@@ -36,17 +30,14 @@ export default function App() {
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
-
-    setTimeout(() => {
-      const agentMessage = {
-        id: Date.now() + 1,
-        role: 'agent',
-        content:
-          agentResponses[Math.floor(Math.random() * agentResponses.length)],
-      };
-      setMessages((prev) => [...prev, agentMessage]);
-      setIsLoading(false);
-    }, 1000);
+    const agentResponse = await sendUserMessage(userMessage.content);
+    const agentMessage = {
+      id: agentResponse + Date.now(),
+      role: 'assistant',
+      content: agentResponse,
+    };
+    setMessages((prev) => [...prev, agentMessage]);
+    setIsLoading(false);
   };
 
   const handleKeyPress = (e) => {
@@ -58,13 +49,11 @@ export default function App() {
 
   return (
     <div className="cm-app">
-      {/* Header */}
       <div className="cm-header">
         <h1 className="cm-title">ChefMate</h1>
         <p className="cm-subtitle">Your personal chef + nutrition buddy.</p>
       </div>
 
-      {/* Messages Container */}
       <div className="cm-messages">
         {messages.length === 0 && (
           <div className="cm-empty">
@@ -86,7 +75,13 @@ export default function App() {
                   : 'cm-bubble--assistant'
               }`}
             >
-              <p className="cm-messageText">{message.content}</p>
+              {message.role === 'assistant' ? (
+                <div className="cm-messageText">
+                  <ReactMarkdown>{message.content}</ReactMarkdown>
+                </div>
+              ) : (
+                <p className="cm-messageText">{message.content}</p>
+              )}
             </div>
           </div>
         ))}
