@@ -6,6 +6,15 @@ A conversational assistant that helps users discover recipes, learn cooking inst
 
 ChefMate combines LLM capabilities with external food APIs to provide accurate, reliable recipe and nutrition information. The assistant handles multi-turn conversations while minimizing hallucinations by grounding all recipe and nutrition data in external API responses.
 
+## Screenshots
+
+![Screenshot 1](screenshots/Screenshot%202025-12-20%20154029.png)
+![Screenshot 2](screenshots/Screenshot%202025-12-20%20154100.png)
+![Screenshot 3](screenshots/Screenshot%202025-12-20%20154111.png)
+![Screenshot 4](screenshots/Screenshot%202025-12-20%20154241.png)
+![Screenshot 5](screenshots/Screenshot%202025-12-20%20154640.png)
+![Screenshot 6](screenshots/Screenshot%202025-12-20%20155855.png)
+
 ## Core Features
 
 ### 1. Recipe Discovery
